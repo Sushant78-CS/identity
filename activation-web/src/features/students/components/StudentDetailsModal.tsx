@@ -182,11 +182,11 @@ export default function StudentDetailsModal({ student, onClose }: Props) {
                   label="Enrollment status"
                   value={enrollment.status || "—"}
                 />
-
+                {/* 
                 <EnrollmentDetail
                   label="Enrollment ID"
                   value={enrollment.enrollmentId?.toString() || "—"}
-                />
+                /> */}
 
                 <EnrollmentDetail
                   label="Start date"

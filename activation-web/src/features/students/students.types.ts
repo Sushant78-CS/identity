@@ -15,8 +15,10 @@ export interface StudentListResponse {
 }
 
 export interface CurrentEnrollment {
-  enrollmentId: number;
+  id: number;
+  departmentId: number;
   departmentName: string | null;
+  courseId: number;
   courseName: string | null;
   academicYear: number | null;
   semester: number | null;
@@ -56,4 +58,46 @@ export interface StudentQueryParams {
   size: number;
   search?: string;
   status?: string;
+}
+
+export interface DepartmentOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export interface CourseOption {
+  id: number;
+  code: string;
+  name: string;
+  durationYears: number;
+}
+
+export interface CreateStudentRequest {
+  studentId: string;
+  fullName: string;
+  email: string | null;
+  phoneNumber: string | null;
+  admissionYear: number;
+  departmentId: number;
+  courseId: number;
+  academicYear: number;
+  semester: number;
+  startDate: string | null;
+}
+
+export interface UpdateStudentRequest {
+  studentId: string;
+  fullName: string;
+  email: string | null;
+  phoneNumber: string | null;
+  admissionYear: number;
+  departmentId: number;
+  courseId: number;
+  academicYear: number;
+  semester: number;
+}
+
+export interface ResendStudentActivationResponse {
+  message: string;
 }

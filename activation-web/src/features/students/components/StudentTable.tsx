@@ -1,4 +1,4 @@
-import { Eye, GraduationCap, RefreshCw, Users } from "lucide-react";
+import { Eye, Mail, Pencil, RefreshCw, Users } from "lucide-react";
 
 import type { StudentListResponse } from "../students.types";
 import StudentStatusBadge from "./StudentStatusBadge";
@@ -12,6 +12,9 @@ interface Props {
   totalPages: number;
   totalElements: number;
   onView: (student: StudentListResponse) => void;
+  onEdit: (student: StudentListResponse) => void;
+  onResendActivation: (student: StudentListResponse) => void;
+  resendingStudentId: number | null;
   onRefresh: () => void;
   onPageChange: (page: number) => void;
   onRetry: () => void;
@@ -49,6 +52,9 @@ export default function StudentTable({
   totalPages,
   totalElements,
   onView,
+  onEdit,
+  onResendActivation,
+  resendingStudentId,
   onRefresh,
   onPageChange,
   onRetry,
@@ -92,7 +98,8 @@ export default function StudentTable({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1000px] text-left text-sm">
+        {/* <table className="w-full min-w-[1000px] text-left text-sm"> */}
+        <table className="w-full min-w-[1150px] text-left text-sm">
           <thead className="bg-gray-50/80 text-xs text-gray-500">
             <tr>
               <th className="px-5 py-3.5 font-medium">Student</th>
@@ -199,7 +206,7 @@ export default function StudentTable({
                     {student.admissionYear ?? "—"}
                   </td>
 
-                  <td className="px-5 py-4 text-right">
+                  {/* <td className="px-5 py-4 text-right">
                     <button
                       type="button"
                       onClick={() => onView(student)}
@@ -208,6 +215,44 @@ export default function StudentTable({
                       <Eye size={15} />
                       View
                     </button>
+                  </td> */}
+                  <td className="px-5 py-4">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onView(student)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                      >
+                        <Eye size={15} />
+                        View
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onEdit(student)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+
+                      {student.accountStatus === "PENDING_ACTIVATION" && (
+                        <button
+                          type="button"
+                          onClick={() => onResendActivation(student)}
+                          disabled={resendingStudentId !== null}
+                          title="Resend activation email"
+                          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {resendingStudentId === student.id ? (
+                            <RefreshCw size={14} className="animate-spin" />
+                          ) : (
+                            <Mail size={14} />
+                          )}
+                          Resend
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))

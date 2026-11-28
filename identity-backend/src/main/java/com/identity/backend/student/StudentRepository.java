@@ -104,4 +104,10 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
             Long id,
             Long collegeId
     );
+
+    boolean existsByStudentIdAndCollegeIdAndIdNot(
+            String studentId,
+            Long collegeId,
+            Long id
+    );
 }

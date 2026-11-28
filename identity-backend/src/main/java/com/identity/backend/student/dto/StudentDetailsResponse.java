@@ -16,8 +16,10 @@ public record StudentDetailsResponse(
         CurrentEnrollment currentEnrollment
 ) {
     public record CurrentEnrollment(
-            Long enrollmentId,
+            Long id,
+            Long departmentId,
             String departmentName,
+            Long courseId,
             String courseName,
             Integer academicYear,
             Integer semester,
