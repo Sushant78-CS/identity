@@ -33,6 +33,7 @@ export default function AdminLogin() {
       });
     } catch {
       // Error is managed by the authentication store.
+      console.error("Login failed", error);
     } finally {
       setSubmitting(false);
     }

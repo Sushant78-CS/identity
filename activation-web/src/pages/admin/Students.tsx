@@ -12,9 +12,11 @@ import type {
 import StudentStats from "../../features/students/components/StudentStats";
 import StudentFilters from "../../features/students/components/StudentFilters";
 import StudentTable from "../../features/students/components/StudentTable";
-import StudentDetailsModal from "../../features/students/components/StudentDetailsModal";
+// import StudentDetailsModal from "../../features/students/components/StudentDetailsModal";
 import StudentModal from "../../features/students/components/StudentModal";
 import StudentFormModal from "../../features/students/components/StudentFormModal";
+import { useNavigate } from "react-router-dom";
+// import StudentCardGrid from "../../features/students/components/StudentCardGrid";
 
 const PAGE_SIZE = 10;
 
@@ -46,6 +48,7 @@ export default function Students() {
   const [students, setStudents] = useState<StudentListResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const [resendStudent, setResendStudent] =
     useState<StudentListResponse | null>(null);
@@ -100,9 +103,9 @@ export default function Students() {
 
         if (cancelled) return;
 
-        setStudents(response.content);
-        setTotalPages(response.totalPages);
-        setTotalElements(response.totalElements);
+        setStudents(response.content ?? []);
+        setTotalPages(response.page?.totalPages ?? 0);
+        setTotalElements(response.page?.totalElements ?? 0);
       } catch (err) {
         if (cancelled) return;
 
@@ -291,7 +294,7 @@ export default function Students() {
       </div>
 
       {/* Student statistics */}
-      <StudentStats students={students} totalElements={totalElements} />
+      {/* <StudentStats students={students} totalElements={totalElements} /> */}
 
       {/* Filters */}
       <StudentFilters
@@ -307,7 +310,7 @@ export default function Students() {
       />
 
       {/* Student table */}
-      <StudentTable
+      {/* <StudentTable
         students={students}
         loading={loading}
         error={error}
@@ -316,6 +319,25 @@ export default function Students() {
         totalPages={totalPages}
         totalElements={totalElements}
         onView={handleViewStudent}
+        onEdit={handleEditStudent}
+        onResendActivation={handleResendActivation}
+        resendingStudentId={resendingStudentId}
+        onRefresh={refreshStudents}
+        onPageChange={setPage}
+        onRetry={refreshStudents}
+      /> */}
+
+      <StudentTable
+        students={students}
+        loading={loading}
+        error={error}
+        page={page}
+        pageSize={PAGE_SIZE}
+        totalPages={totalPages}
+        totalElements={totalElements}
+        onView={(student) => {
+          navigate(`/admin/students/${student.id}`);
+        }}
         onEdit={handleEditStudent}
         onResendActivation={handleResendActivation}
         resendingStudentId={resendingStudentId}
@@ -360,9 +382,9 @@ export default function Students() {
       )}
 
       {/* Student details */}
-      {selectedStudent && (
+      {/* {selectedStudent && (
         <StudentDetailsModal student={selectedStudent} onClose={closeDetails} />
-      )}
+      )} */}
 
       {/* Edit student loading */}
       {formLoading && (

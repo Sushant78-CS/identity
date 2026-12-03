@@ -28,6 +28,7 @@ import StudentImport from "./pages/admin/StudentImport";
 import Staff from "./pages/admin/Staff";
 import Settings from "./pages/admin/Settings";
 import Profile from "./pages/admin/Profile";
+import StudentDetails from "./pages/admin/StudentDetails";
 
 function PublicLayout() {
   return (
@@ -89,6 +90,9 @@ function AnimatedRoutes() {
 
           <Route path="settings" element={<Settings />} />
         </Route>
+
+        {/* Student details */}
+        <Route path="admin/students/:studentId" element={<StudentDetails />} />
 
         {/* Unknown routes */}
         <Route path="*" element={<Navigate to="/" replace />} />

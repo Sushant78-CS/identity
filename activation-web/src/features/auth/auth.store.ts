@@ -38,6 +38,8 @@ function getErrorMessage(error: unknown): string {
   return "Something went wrong.";
 }
 
+let restoreSessionPromise: Promise<void> | null = null;
+
 export const useAuthStore = create<AuthState>((set) => ({
   status: "idle",
   user: null,
@@ -69,7 +71,8 @@ export const useAuthStore = create<AuthState>((set) => ({
           set({
             status: "unauthenticated",
             user: null,
-            error: null,
+            // error: null,
+            error: "Incorrect email or password. Please try again.",
           });
 
           return;
@@ -95,50 +98,72 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   restoreSession: async () => {
-    set({
-      status: "checking",
-      error: null,
-    });
+    // Prevent multiple simultaneous session restoration requests.
+    if (restoreSessionPromise) {
+      return restoreSessionPromise;
+    }
+
+    const restorePromise = (async () => {
+      set({
+        status: "checking",
+        error: null,
+      });
+
+      try {
+        const response = await authService.refresh();
+
+        const currentUser = await authService.getCurrentUser();
+
+        if (
+          response.role !== "COLLEGE_ADMIN" ||
+          currentUser.role !== "COLLEGE_ADMIN"
+        ) {
+          throw new Error("Invalid administrator session.");
+        }
+
+        set({
+          status: "authenticated",
+          user: {
+            userId: currentUser.userId,
+            fullName: response.fullName,
+            role: response.role,
+            collegeId: currentUser.collegeId,
+          },
+          error: null,
+        });
+      } catch (error) {
+        authStorage.clear();
+
+        if (
+          axios.isAxiosError(error) &&
+          error.response &&
+          error.response.status !== 401
+        ) {
+          set({
+            status: "unavailable",
+            user: null,
+            error: getErrorMessage(error),
+          });
+
+          return;
+        }
+
+        set({
+          status: "unauthenticated",
+          user: null,
+          error: null,
+        });
+      }
+    })();
+
+    restoreSessionPromise = restorePromise;
 
     try {
-      // The refresh cookie is sent automatically by the browser.
-      const response = await authService.refresh();
-
-      // Verify the newly issued access token.
-      const currentUser = await authService.getCurrentUser();
-
-      set({
-        status: "authenticated",
-        user: {
-          userId: currentUser.userId,
-          fullName: response.fullName,
-          role: response.role,
-          collegeId: currentUser.collegeId,
-        },
-        error: null,
-      });
-    } catch (error) {
-      authStorage.clear();
-
-      if (
-        axios.isAxiosError(error) &&
-        error.response &&
-        error.response.status !== 401
-      ) {
-        set({
-          status: "unavailable",
-          user: null,
-          error: getErrorMessage(error),
-        });
-
-        return;
+      await restorePromise;
+    } finally {
+      if (restoreSessionPromise === restorePromise) {
+        restoreSessionPromise = null;
       }
-
-      set({
-        status: "unauthenticated",
-        user: null,
-        error: null,
-      });
     }
   },
 

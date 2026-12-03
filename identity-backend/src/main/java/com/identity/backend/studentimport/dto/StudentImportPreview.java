@@ -11,4 +11,5 @@ public record StudentImportPreview(
         List<NewDepartmentPreview> newDepartments,
         List<NewCoursePreview> newCourses,
         List<StudentImportRow> rows
-) {}
+) {
+}

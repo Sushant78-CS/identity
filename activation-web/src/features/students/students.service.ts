@@ -27,6 +27,8 @@ export const studentsService = {
       },
     );
 
+    console.log("Students API response:", response.data);
+
     return response.data;
   },
 

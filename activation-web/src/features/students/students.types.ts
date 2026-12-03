@@ -42,15 +42,25 @@ export interface StudentDetailsResponse {
   currentEnrollment: CurrentEnrollment | null;
 }
 
+// export interface StudentPageResponse {
+//   content: StudentListResponse[];
+//   totalPages: number;
+//   totalElements: number;
+//   number: number;
+//   size: number;
+//   first: boolean;
+//   last: boolean;
+//   empty: boolean;
+// }
+
 export interface StudentPageResponse {
   content: StudentListResponse[];
-  totalPages: number;
-  totalElements: number;
-  number: number;
-  size: number;
-  first: boolean;
-  last: boolean;
-  empty: boolean;
+  page: {
+    number: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+  };
 }
 
 export interface StudentQueryParams {
